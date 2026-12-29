@@ -1,0 +1,60 @@
+# LEAP (formerly TRACE-CAP) — never commit environments, caches, data, models, adapters, outputs or secrets
+.venv/
+venv/
+/envs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+# caches
+.cache/
+/cache/
+/hf/
+.hf/
+/huggingface/
+/uv-cache/
+/pip-cache/
+# data roots and outputs (DATA_ROOT content must stay private)
+/data/
+/datasets/
+/legacy/
+/manifests/
+/teacher/
+/adapters/
+/runs/
+/exchange/
+/outputs/
+/incoming/
+/leap_private/
+*_PRIVATE*
+*PRIVATE.md
+/slurm_logs/
+/logs/
+/tmp/
+*.log
+# model / index artifacts
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.npy
+*.npz
+*.faiss
+*.parquet
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+# secrets
+.env
+.env.*
+*.pem
+*.key
+doctor.json
+# synthetic fixtures ARE part of the repository (small, no patient data; patterns above are file-level)
+!fixtures/**

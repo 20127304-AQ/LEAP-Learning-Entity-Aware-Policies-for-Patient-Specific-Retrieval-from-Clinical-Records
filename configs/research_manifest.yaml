@@ -1,0 +1,203 @@
+# LEAP Portable UIT Package — research manifest (ALL scientific settings). LEAP = Learning Entity-Aware Policies (formerly TRACE-CAP).
+# Machine paths/resources live in a separate machine profile (configs/machine_*.yaml).
+# Every setting marked `# OPEN:` is an unresolved scientific choice: it is configurable, the default is the
+# recommended development value, and it must be frozen on development data before any held-out run.
+# `leap config validate` refuses status: frozen while any OPEN setting is still listed in `open_settings`.
+
+manifest_version: tracecap-research-1  # legacy identifier retained for artifact compatibility (part of the science hash)
+label: LEAP Portable UIT Package        # free text, excluded from the science hash
+status: development            # development | frozen
+open_settings:                 # remove an entry once the decision is frozen on development data
+  - retrieval.query_encoder_max_tokens
+  - retrieval.query_field_budget
+  - retrieval.single_component_normalization
+  - temporal.boundary_rules
+  - query2doc.variant
+  - lora.budget.rule
+  - lora.adapter_save_dtype
+  - teacher_overlap.threshold
+  - splits.chat
+  - splits.ds
+  - readers.answer_line_patterns
+  - judge.seed_rule
+  - tables.table3_include_shared_lora
+
+models:                        # exact revisions; null = not recorded in preflight -> pinned by `leap models download`
+  policy_base:     {id: Qwen/Qwen2.5-3B-Instruct, revision: aa8e72537993ba99e69dfaafa59ed015b17504d1}
+  query_encoder:   {id: ncbi/MedCPT-Query-Encoder, revision: null}
+  article_encoder: {id: ncbi/MedCPT-Article-Encoder, revision: null}
+  nv_embed:        {id: nvidia/NV-Embed-v2, revision: 3fa59658547db50a1e8e3346cf057fd0c77ed6ef}
+  dr_ehr:          {id: THUMedInfo/DR.EHR-large, revision: daf5652636eda0653b5bfdf3b5eb873492b72c78}
+  qwen3_embedding: {id: Qwen/Qwen3-Embedding-8B, revision: 1d8ad4ca9b3dd8059ad90a75d4983776a23d44af}
+  colbert:         {id: lightonai/Reason-ModernColBERT, revision: e0bd6968566909365aa553cb54f2219c2d851ed0}
+  reader_7b:       {id: Qwen/Qwen2.5-7B-Instruct, revision: a09a35458c702b33eeacc393d103063234e8bc28}
+  reader_32b:      {id: Qwen/Qwen2.5-32B-Instruct, revision: 5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd}
+  judge:           {id: prometheus-eval/prometheus-8x7b-v2.0, revision: 2db013b60e3e91f7a06113e436410899768e8228}
+  teacher:         {id: deepseek-ai/DeepSeek-R1-Distill-Qwen-32B, revision: 711ad2ea6aa40cfca18895e8aca02ab92df1a746}
+
+precision:
+  dtype: bfloat16
+  quantization: none           # protocol: none. Any quantized option is NON-PROTOCOL and must be labelled as such.
+
+datasets:
+  forge: {unit: visit, date_format: dmy, retrieval_metrics: [recall@5, complete@5, mrr], qa: open}
+  chat:  {unit: section, date_format: mdy, retrieval_metrics: [recall@5, complete@5, mrr], qa: mcq}
+  ds:    {unit: note, date_format: mdy, retrieval_metrics: [hit@1, mrr], qa: open}
+
+splits:
+  forge: {file: forge_split.json, frozen: true}          # dev 124 / test 705 patients (preflight, frozen)
+  chat:  {file: chat_split.json, frozen: false}          # OPEN: no dev/test split defined yet (proposal command exists)
+  ds:    {file: ds_split.json, frozen: false}            # OPEN
+  # patients whose questions were used to choose the Query2doc prompt format: excluded from the development
+  # decision cohort (they stay in the dataset, flagged `prompt_selection_patient`).
+  prompt_selection_patients_file: prompt_selection_patients.json
+
+chat_history:
+  rule: earlier_content_questions   # permitted earlier CONTENT questions only; never source turns or answers
+  order: question_first             # current question first, so truncation drops history first
+  used_for: [retrieval, concepts, policies, query2doc, reader]
+
+retrieval:
+  chunking: {max_tokens: 400, overlap: 50, tokenizer: ncbi/MedCPT-Article-Encoder, chat_section_bounded: true}
+  bm25: {library: bm25s, stopwords: en}
+  hybrid: {bm25_weight: 0.5, dense_weight: 0.5}
+  single_component_normalization: minmax   # OPEN: minmax (= preflight/pilot code) | shift_min
+  negative_scores: shift_by_min             # applied before boosting whenever a channel vector has negative values
+  constant_component: zero                  # a constant component contributes 0 after min-max
+  rrf_k: 60
+  w_question: 1.0
+  w_entity_total: 1.0                       # shared equally by entity channels
+  max_entities: 5
+  depth: full                               # full within-patient ranking is stored (never top-5 only)
+  tie_break: store_row                      # stable chunk key = (visit/note order, chunk index) = store row
+  fused_tie_break: question_rank_then_store_row
+  query_encoder_max_tokens: 64              # OPEN: one of 64|128|192|256|512; MedCPT query encoder (medcpt/hybrid) of ALL systems;
+                                            # NV-Embed-v2 / DR.EHR / Qwen3 queries use their published max_length (published_systems)
+  query_field_budget: null                  # OPEN: e.g. {question: 48, history: 16, expansion: null}
+  dense_join: " [SEP] "                     # Query2doc dense query = question [SEP] pseudo-document
+  encode_queries_one_at_a_time: true        # batch-independent query embeddings
+
+temporal:
+  factor_on: 1.5                            # fixed
+  factor_off: 1.0
+  applied: once_per_matched_chunk_before_channel_sort_and_fusion
+  mask_source: question_only                # Chat: CURRENT question only; generated text never parsed
+  boundary_rules: explicit_v1               # OPEN: explicit_v1 | legacy_preflight (see docs/TEMPORAL_RULES.md)
+  use_policy_anchor_masks: false            # LEAP policies carry no dates; same window for every arm
+  parser: operator_v2                       # before/after/between/since/until/from + date (preflight fix v2)
+
+query2doc:
+  generator: policy_base
+  variant: v1_chat_fewshot                  # OPEN: v1_chat_fewshot | v3_no_default_system (v0/v2 audit only). Dev check on 2
+                                            # prompt-selection questions: V3 refused 2/2, V1 refused 2/2 (see TEST_REPORT)
+  demonstrations: demonstrations_msmarco_seed42.json
+  max_new_tokens: 128
+  stop: ["\nQuery:", "<|im_end|>"]
+  decoding: greedy
+  sparse_repeat: 5                          # BM25 query = question x5 + pseudo-document
+  fallback: original_question               # unusable expansion -> original query, kept in scoring, logged
+  unusable_if: [meta_refusal, echo_demo, echo_instruction, echo_question_only, empty, degenerate_repetition]
+  repetition_max_repeated_4gram_frac: 0.5
+
+policy:
+  generator: policy_base
+  concept_max_new_tokens: 160
+  policy_max_new_tokens: 320
+  decoding: greedy
+  keyword_grounding: verbatim_in_patient_record
+  duplicate_concepts: drop_after_normalisation
+  arms: [original, concept_only, base_policy, shared_lora, patient_lora]
+
+lora:
+  recipe:                                   # from shared/trace_cap stage2 + preflight Qwen port (unchanged)
+    r: 16
+    alpha: 32
+    dropout: 0.05
+    target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+    learning_rate: 2.0e-4
+    batch_size: 4
+    grad_accum: 2
+    warmup_ratio: 0.03
+    scheduler: linear
+    optimizer: adamw_torch
+    seed: 42
+    max_length: 2048
+    loss: completion_only
+    holdout_entity_frac: 0.15
+    holdout_seed: "42-<pid>"
+  budget:
+    rule: epochs                            # OPEN: epochs | tokens | legacy_step_cap
+    epochs: 3
+    step_cap: null                          # legacy pilot value 300 (interrupts large patients) -> rule legacy_step_cap
+    token_cap: null                         # used only with rule: tokens (completion tokens seen)
+  checkpoint_every_steps: 50
+  adapter_save_dtype: float32               # OPEN: float32 (as trained/preflight) | bfloat16 (halves storage)
+  shared:
+    folds: 2
+    val_patient_frac: 0.15
+    early_stopping_patience_evals: 3
+    eval_every_steps: 100
+    split_seed: 42
+
+teacher_overlap:
+  ngram: 3
+  threshold: 0.8          # OPEN: exclude a teacher expression whose word-trigram set is >= 80% contained in a
+                          # benchmark question of the same patient (and any exact match)
+  action: exclude         # exclude | flag
+  containment_fields: [question_expression, search_trajectories]   # free-text fields checked by trigram containment;
+                          # record concept strings (names, aliases, keywords) are flagged only on exact equality
+  check_answers: true     # also check policy targets against reference answers
+
+readers:
+  models: [reader_7b, reader_32b]
+  decoding: greedy
+  max_new_tokens: 256
+  max_model_len: 8192
+  evidence_cap_tokens: 3500
+  units_per_question: 5
+  ds_chunks_per_question: 5
+  min_tail_tokens: 16
+  answer_line_patterns: ["final answer"]    # OPEN: preferred explicit line; else full non-empty response
+  prompt_version: reader-v1
+
+judge:
+  model: judge
+  protocol_file: judge_protocol_prometheus.json
+  correct_threshold: 4
+  max_retries: 1                            # retry seed = seed + 500000 (frozen protocol)
+  seed_rule: input_hash                     # OPEN: input_hash (1000 + sha256(judge prompt) mod 1e6; reusable per item)
+                                            #       | shuffled_index (pilot: 1000 + index after random.Random(42) shuffle)
+
+evaluation:
+  k: 5
+  bootstrap: {reps: 10000, seed: 42, unit: patient}
+  randomization: {reps: 10000, seed: 42, unit: patient, sides: two}
+  holm_alpha: 0.05
+  decision:                                 # `leap decide` (Forge dev study rule)
+    min_primary_gain: 0.02                  # both primary contrasts >= +2.0 pp OFF Recall@5 ...
+    require_holm_significant: true          # ... with Holm-adjusted p <= holm_alpha
+    max_q2d_fallback_rate: 0.20             # Query2doc expansions falling back to the original question
+    max_patient_lora_policy_fallback_rate: 0.10   # patient-LoRA concept policies that are invalid (raw-concept fallback)
+  families:
+    primary: ["forge/hybrid/off/trace_cap-vs-original/recall@5", "forge/hybrid/off/trace_cap-vs-query2doc/recall@5"]
+    temporal_secondary: ["forge/hybrid/trace_cap/on-vs-off/recall@5", "forge/hybrid/trace_cap/on-vs-off/correct@reader_7b",
+                         "forge/hybrid/trace_cap/on-vs-off/correct@reader_32b"]
+
+tables:
+  table3_include_shared_lora: conditional   # OPEN: conditional (row shown; MISSING until trained/valid) | yes | no (row dropped)
+
+published_systems:
+  dr_ehr_large:
+    max_length: 1024        # ADAPTATION: model card = 512 (truncates 446/512 DS chunks); labelled as adaptation
+    query_prefix: "Instruct: Given the medical entity, retrieve relevant paragraphs of patients' medical records\nQuery: "
+    temporal: native_only
+  hybrid_rag:
+    first_stage_k: 2000
+    rrf_k: 60
+    qwen3_task: "Given a web search query, retrieve relevant passages that answer the query"   # model-card default (preflight)
+    qwen3_query_format: "Instruct: {task}\nQuery:{query}"
+    rerank_depth: all       # full ranking recoverable; remaining candidates appended in RRF order if depth < all
+    temporal: native_only
+  nv_embed:
+    max_length: 1024
+    query_prefix: "Instruct: Given a question, retrieve passages that answer the question\nQuery: "

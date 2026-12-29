@@ -1,0 +1,60 @@
+[project]
+name = "leap-uit"
+version = "0.5.0"
+description = "LEAP Portable UIT Package (LEAP = Learning Entity-Aware Policies, formerly TRACE-CAP): patient-specific retrieval policies for longitudinal clinical QA (Slurm-ready)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "NOT YET CHOSEN - see PUBLIC_RELEASE_AUDIT.md section 5.5" }
+# Core = CPU-only: data validation, temporal masks, scoring/replay, metrics, statistics, tables, CLI, synthetic tests.
+dependencies = [
+    "numpy>=1.26.4,<2.3",
+    "pandas==2.3.3",
+    "pyarrow==21.0.0",
+    "PyYAML==6.0.2",
+    "bm25s==0.3.17",
+    "scipy==1.16.2",
+]
+
+[project.optional-dependencies]
+# GPU environments are mutually exclusive (declared conflicts below); each lives in its own uv environment:
+#   infer    vLLM 0.33.0 (Qwen2.5-3B policies/Query2doc, readers, judge, teacher) + MedCPT query encoding.
+#            vLLM 0.33.0 pins torch==2.14.0, which has no cu128 wheel (cu126 lacks sm_120); the PyPI default
+#            build is CUDA 13.0 and contains sm_120 kernels (needs NVIDIA driver >= 580). See GPU_COMPATIBILITY.md.
+#   train    the preflight LoRA stack (torch 2.8.0+cu128 / transformers 4.56.2 / peft 0.21.2) + Hybrid RAG (PyLate)
+#   embed442 NV-Embed-v2 and DR.EHR-large (remote code requires transformers 4.42.4). v0.4.0: torch 2.2.0/cu121
+#            -> 2.8.0+cu128 for Blackwell sm_120 (equivalence-checked, evidence/c1_equivalence.json)
+infer = ["vllm==0.33.0", "huggingface_hub"]
+train = ["torch==2.8.0", "transformers==4.56.2", "peft==0.21.2", "accelerate==1.16.0", "safetensors==0.6.2",
+         "pylate==1.6.0", "huggingface_hub"]
+embed442 = ["torch==2.8.0", "transformers==4.42.4", "numpy<2", "einops", "datasets==2.20.0", "sentencepiece",
+            "accelerate", "huggingface_hub"]
+test = ["pytest==8.4.2"]
+
+[project.scripts]
+leap = "leap.cli:main"
+trace-cap = "leap.cli:main"          # legacy alias (v0.5.0 rename TRACE-CAP -> LEAP)
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/leap", "src/tracecap"]   # src/tracecap = legacy import shim
+
+[tool.uv]
+conflicts = [[{ extra = "infer" }, { extra = "train" }, { extra = "embed442" }]]
+
+# CUDA 12.8 wheels (sm_120 / Blackwell) for the train and embed442 environments.
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu128", extra = "train" },
+    { index = "pytorch-cu128", extra = "embed442" },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

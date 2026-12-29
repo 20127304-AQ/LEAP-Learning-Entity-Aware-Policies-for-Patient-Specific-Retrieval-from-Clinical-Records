@@ -1,0 +1,19 @@
+# TRACE-CAP — line endings and binary types
+* text=auto
+*.sh text eol=lf
+*.sbatch text eol=lf
+slurm/* text eol=lf
+scripts/* text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.csv text eol=lf
+uv.lock text eol=lf
+*.npy binary
+*.npz binary
+*.parquet binary
+*.safetensors binary
+*.tar.gz binary
+fixtures/**/bm25_index/* binary

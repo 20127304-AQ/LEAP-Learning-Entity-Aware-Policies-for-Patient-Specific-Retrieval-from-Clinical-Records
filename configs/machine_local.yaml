@@ -1,0 +1,43 @@
+# LEAP Portable UIT Package — machine profile for a local workstation / CI (CPU smoke tests, synthetic data).
+profile: local
+paths:
+  project_root: ${TRACECAP_PROJECT_ROOT}
+  data_root: ${TRACECAP_DATA_ROOT}
+  datasets: ${TRACECAP_DATA_ROOT}/datasets
+  manifests: ${TRACECAP_DATA_ROOT}/manifests      # PRIVATE manifests (patient IDs, splits); env LEAP_MANIFESTS (legacy TRACECAP_MANIFESTS) overrides
+  teacher: ${TRACECAP_DATA_ROOT}/teacher
+  adapters: ${TRACECAP_DATA_ROOT}/adapters
+  runs: ${TRACECAP_DATA_ROOT}/runs
+  exchange: ${TRACECAP_DATA_ROOT}/exchange
+  envs: ${TRACECAP_DATA_ROOT}/envs
+  hf_home: ${TRACECAP_DATA_ROOT}/hf                # model weights; env LEAP_HF_HOME overrides (e.g. a second storage area)
+  uv_cache: ${TRACECAP_DATA_ROOT}/cache/uv
+  pip_cache: ${TRACECAP_DATA_ROOT}/cache/pip
+  tmp: ${TRACECAP_DATA_ROOT}/tmp
+  slurm_logs: ${TRACECAP_DATA_ROOT}/slurm_logs
+resources:
+  gpu_request: null
+  gpu_slice_gib: null
+  gpu_budget_gib: null            # local / CI: no budget enforced (set one to test a shard locally)
+  ram_budget_gib: null
+  cpus_per_task: 4
+  cpu_threads: null
+  time_limit: "02:00:00"
+  array_concurrency: 1
+  tensor_parallel: 1
+  vllm_max_num_seqs: 256
+  vllm_flashinfer_autotune: null      # vLLM KernelConfig autotune at start-up (transient workspace spike above the budget); same value in every GPU profile -> same kernels; locked per run
+  vllm_gpu_memory_utilization: null
+  embed_batch_size: null            # NV-Embed-v2 / DR.EHR / Qwen3 passage batch (null = 4/4/8); hardware only
+  expandable_segments: false
+  enforce_memory_fraction: false
+  teacher_tensor_parallel: 2
+  teacher_max_model_len: 131072
+  teacher_max_num_seqs: 128
+  teacher_route_to: null
+slurm: {partition: null, account: null, qos: null}
+quota:
+  home_gib: 18.6
+  data_gib: 93.1
+  min_free_gib_before_download: 23.3
+offline: true

@@ -1,0 +1,19 @@
+{
+ "label": "TRACE-CAP Portable UIT Package",
+ "version": "0.1.0",
+ "utc": "2026-12-26T10:54:34Z",
+ "stage": "read:reader_32b",
+ "n_jobs": 1,
+ "jobs_sha256": "2bcba38936883c5aac8287514d6016676908b8f938f4fb332860a8d8b02973be",
+ "model": "Qwen/Qwen2.5-32B-Instruct",
+ "revision": "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd",
+ "decoding": {
+  "temperature": 0.0,
+  "top_p": null,
+  "max_tokens": 256,
+  "stop": null,
+  "seed": 0,
+  "repetition_penalty": null
+ },
+ "note": "Run with the exact model revision and decoding. Return results.jsonl in this directory."
+}

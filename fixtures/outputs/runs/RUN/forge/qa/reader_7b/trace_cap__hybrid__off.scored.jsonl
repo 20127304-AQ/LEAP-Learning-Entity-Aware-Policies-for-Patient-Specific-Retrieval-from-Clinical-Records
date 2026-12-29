@@ -1,0 +1,2 @@
+{"qid": "syn_forge_900001_0", "pid": "900001", "status": "ok", "correct": 1.0, "judge_score": 5, "token_f1": 0.4, "extraction_branch": "final_line"}
+{"qid": "syn_forge_900001_1", "pid": "900001", "status": "ok", "correct": 1.0, "judge_score": 5, "token_f1": 0.4, "extraction_branch": "final_line"}

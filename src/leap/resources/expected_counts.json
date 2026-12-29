@@ -1,0 +1,66 @@
+{
+ "label": "TRACE-CAP",
+ "manifest_version": "tracecap-data-1",
+ "note": "Expected counts and SHA-256 checksums of the authorized source files only. No patient IDs, question IDs, clinical text or gold labels.",
+ "datasets": {
+  "forge": {
+   "name": "EHRForge (Internal-829)",
+   "n_patients": 829,
+   "n_questions": 10742,
+   "n_chunks": 158989,
+   "legacy_sources": {
+    "benchmark.csv": "c6941600f135907724f450907b44fa9cc1830632b50af5fad16f6c5c1290af10",
+    "manifests/internal829_gold_visits.json": "7013a55ae80cd3d1934b27f28efa910e25004b3b6245609392a408c252f34a7e",
+    "manifests/internal829_questions.csv": "5a07cda90b421a439a4b7c72713c6a10df3c20935a5e8099426bdbd9f036db34"
+   },
+   "split": {
+    "dev_patients": 124,
+    "dev_questions": 1420,
+    "test_patients": 705,
+    "test_questions": 9322
+   },
+   "n_questions_gold_gt5": 20,
+   "n_dev_questions_gold_gt5": 2,
+   "n_questions_no_gold": 0
+  },
+  "chat": {
+   "name": "EHRNote-ChatQA v1.0.0",
+   "n_patients": 967,
+   "n_content_questions": 8036,
+   "n_notes": 2852,
+   "n_chunks_original": 22046,
+   "expected_section_bounded": {
+    "n_sections": 69709,
+    "n_chunks": 78224
+   },
+   "expected_gold_status": {
+    "single": 5678,
+    "multi": 2136,
+    "partially_mapped": 214,
+    "unresolved": 8
+   },
+   "legacy_sources": {
+    "manifests/chatqa_questions_gold.json": "16f411668c210f5a784c5474514bf97856c3cd509eb8e03d19c201ed3fc06474",
+    "raw/questions.csv": "0760cd79c2bf9719537264efc07dced38a54d033f2f5f85b5941abbd9fea59cb"
+   }
+  },
+  "ds": {
+   "name": "EHR-DS-QA",
+   "n_patients": 70,
+   "n_eligible_qa": 478,
+   "n_notes": 317,
+   "n_retrieval_eligible": 332,
+   "n_retrieval_patients": 47,
+   "references": {
+    "random_hit@1": 0.276,
+    "random_mrr": 0.511,
+    "earliest_note_hit@1": 0.358
+   },
+   "legacy_sources": {
+    "ehr_ds_qa.jsonl": "e0f96dd53a74d67dcca6b67bb44fcf8ef5b7ad1ceb612d2f2c615019bcfc2146",
+    "manifests/dsqa_eval_primary_478_correct.json": "aaa9494d6f65dd7769492d0cfbe8b50bfd0f2158c6bf85b61686d7cd320b8f27",
+    "manifests/dsqa_notes.json": "3d4872e8341734bf823b48572670dd4224437a5f2b9c9103f029f5a79110d06d"
+   }
+  }
+ }
+}

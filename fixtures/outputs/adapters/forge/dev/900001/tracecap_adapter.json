@@ -1,0 +1,12 @@
+{
+ "scope": "patient",
+ "pid": "900001",
+ "dataset": "forge",
+ "split": "dev",
+ "snapshot_sha256": "fbe9be0d66e6a0a50af6b24a6450edc3d29b501756bb9a395a920093503241a4",
+ "teacher_sha256": "931b2f187fea99b99b5e7d432da96666f42a57e6d1a3dbc2811f2cd36f52d922",
+ "recipe_sha256": "d357a22e88b1e4b719d186b02686ec571bac4634f471b7ee2553c0a7bb018209",
+ "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+ "adapter_sha256": "cfd305d1a5b5f252d749a5935f21fcd5c63016af690470af83041c38e08a4203",
+ "adapter_bytes": 16
+}

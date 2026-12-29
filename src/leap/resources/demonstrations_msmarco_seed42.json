@@ -1,0 +1,26 @@
+{
+ "label": "TRACE-CAP Portable UIT Package",
+ "source": "Query2doc pilot demonstrations (4 MS MARCO passages, seed 42)",
+ "source_sha256": "2c7d4ff65b47a70b05f3a081cb01d433da06bdd27f2871e07f10d9002560f94b",
+ "seed": 42,
+ "k": 4,
+ "procedure": "BeIR/msmarco-qrels train.tsv rows with score>=1 in file order -> random.Random(42).sample(rows, 4)",
+ "demonstrations": [
+  {
+   "query": "how many calories are in a breakfast pork chop?",
+   "passage": "There are  118 calories in 1 small or thin cut Pork Chop. Calorie breakdown: 54% fat, 0% carbs, 46% protein."
+  },
+  {
+   "query": "was blue bloods cancelled",
+   "passage": "However, many fans can recall that shows do not get cancelled because of ratings alone. According to the publication, Blue Bloods Season 7 may be its last or close to the finale because the production for the series can get a bit too pricey. Advertisement."
+  },
+  {
+   "query": "how to insert comma in excel",
+   "passage": "You can use formula to add comma at the end of cell in Excel. Please do as follows. You need to create a help column for using this formula. 1. Select a blank cell such as cell B1 which is adjacent to the cell you want to add comma at end, enter the formula =A1&,, and then press the Enter key. 2. Select the cell B1, drag the Fill Handle down to the range you need. You will see commas are added at the end of the text in each cell in the help column."
+  },
+  {
+   "query": "what is functionalism",
+   "passage": "Functionalism is a theory about the nature of mental states. According to functionalism, mental states are identified by what they do rather than by what they are made of. This can be understood by thinking about artifacts like mousetraps and keys. In particular, the original motivation for functionalism comes from the helpful comparison of minds with computers."
+  }
+ ]
+}

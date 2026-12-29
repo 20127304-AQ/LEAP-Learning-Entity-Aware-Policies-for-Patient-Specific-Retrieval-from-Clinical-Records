@@ -1,0 +1,16 @@
+dataset,metric,n,n_missing,n_patients,retriever,state,status,system,table,value
+forge,recall@5,12,0,3,hybrid,off,ok,original,3,0.7222222222222222
+forge,complete@5,12,0,3,hybrid,off,ok,original,3,0.4166666666666667
+forge,mrr,12,0,3,hybrid,off,ok,original,3,0.5194444444444444
+forge,recall@5,12,0,3,hybrid,off,ok,concept_only,3,0.8472222222222222
+forge,complete@5,12,0,3,hybrid,off,ok,concept_only,3,0.5833333333333334
+forge,mrr,12,0,3,hybrid,off,ok,concept_only,3,0.4569444444444444
+forge,recall@5,12,0,3,hybrid,off,ok,base_policy,3,0.8472222222222222
+forge,complete@5,12,0,3,hybrid,off,ok,base_policy,3,0.5833333333333334
+forge,mrr,12,0,3,hybrid,off,ok,base_policy,3,0.4569444444444444
+forge,recall@5,,,,hybrid,off,MISSING,shared_lora,3,
+forge,complete@5,,,,hybrid,off,MISSING,shared_lora,3,
+forge,mrr,,,,hybrid,off,MISSING,shared_lora,3,
+forge,recall@5,12,0,3,hybrid,off,ok,trace_cap,3,0.8472222222222222
+forge,complete@5,12,0,3,hybrid,off,ok,trace_cap,3,0.5833333333333334
+forge,mrr,12,0,3,hybrid,off,ok,trace_cap,3,0.4569444444444444

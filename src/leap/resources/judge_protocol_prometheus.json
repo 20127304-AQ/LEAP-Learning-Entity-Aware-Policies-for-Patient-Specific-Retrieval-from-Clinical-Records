@@ -1,0 +1,25 @@
+{
+ "label": "TRACE-CAP Portable UIT Package",
+ "source": "frozen TRACE evaluation protocol (internal) -> metrics.prometheus",
+ "source_file_sha256": "e51e82b06fed73aa58d2b3df98aa46d61cdd6cf0233bb8cb441174aa3ad73140",
+ "judge_model": "prometheus-eval/prometheus-8x7b-v2.0",
+ "judge_revision": "2db013b60e3e91f7a06113e436410899768e8228",
+ "subset": "frozen judge-audit subset (internal) (1,000 qids, seed 42, stratified visit_group x reasoning_type, proportional largest-remainder); qids_sha256 66e50ae6d139fb65b86d57058af6c4e931ac19fe03673396f907316d1f013723",
+ "mode": "absolute grading 1-5 with reference answer",
+ "system": "You are a fair judge assistant tasked with providing clear, objective feedback based on a specific criteria, ensuring each assessment reflects the absolute standards set for performance.",
+ "chat_format": "Mixtral [INST] template via tokenizer.apply_chat_template with a single user turn = system + '\\n\\n' + prompt",
+ "prompt_template": "###Task Description:\nAn instruction (might include an Input inside it), a response to evaluate, a reference answer that gets a score of 5, and a score rubric representing a evaluation criteria are given.\n1. Write a detailed feedback that assess the quality of the response strictly based on the given score rubric, not evaluating in general.\n2. After writing a feedback, write a score that is an integer between 1 and 5. You should refer to the score rubric.\n3. The output format should look as follows: \"(write a feedback for criteria) [RESULT] (an integer number between 1 and 5)\"\n4. Please do not generate any other opening, closing, and explanations.\n\n###The instruction to evaluate:\n{instruction}\n\n###Response to evaluate:\n{response}\n\n###Reference Answer (Score 5):\n{reference_answer}\n\n###Score Rubrics:\n{rubric}\n\n###Feedback: ",
+ "instruction": "Answer the following clinical question about a specific patient using that patient's electronic health record notes.\nQuestion: {question}",
+ "rubric": "[Is the response factually correct and complete with respect to the reference answer for this patient-specific clinical question?]\nScore 1: The response is incorrect, contradicts the reference answer, or does not answer the question (including 'insufficient evidence' style refusals when the reference answer contains the information).\nScore 2: The response is mostly incorrect: at most a minor element agrees with the reference answer, while the main facts are wrong or missing.\nScore 3: The response is partially correct: some key facts agree with the reference answer, but important facts are missing or there are notable errors.\nScore 4: The response is mostly correct and complete: the main facts (findings, dates, direction of change, counts) agree with the reference answer; only minor details are missing or imprecise, with no clinically important errors.\nScore 5: The response is fully correct and complete: it agrees with the reference answer on all key facts with no errors.",
+ "response_text": "the parsed answer (same text as Token-F1 / BS-RL)",
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.9,
+  "repetition_penalty": 1.03,
+  "max_tokens": 1024,
+  "seed": "1000 + judgment index (after shuffle)"
+ },
+ "parse": "last match of \\[RESULT\\]\\s*\\(?\\s*([1-5])\\b; on failure one retry with seed + 500000; still failing -> parse failure (excluded from Prometheus mean, counted; Correct>=4 treats it as not correct)",
+ "blinding": "3,000 judgments (1,000 qids x arms A/B/C) carry no arm identity; order shuffled with random.Random(42)",
+ "report": "Prometheus Mean, Correct>=4 (%), judge parse-failure rate per arm"
+}

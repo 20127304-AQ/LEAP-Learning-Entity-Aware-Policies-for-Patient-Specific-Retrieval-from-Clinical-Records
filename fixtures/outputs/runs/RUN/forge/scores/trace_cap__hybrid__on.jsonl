@@ -1,0 +1,2 @@
+{"qid": "syn_forge_900001_0", "pid": "900001", "status": "ok", "eligible": true, "reason": "ok", "recall@5": 1.0, "complete@5": 1.0, "hit@1": 0.0, "mrr": 0.5, "mrr@8": null, "n_gold": 2, "structurally_limited": false, "first_gold_rank": 2}
+{"qid": "syn_forge_900001_1", "pid": "900001", "status": "ok", "eligible": true, "reason": "ok", "recall@5": 1.0, "complete@5": 1.0, "hit@1": 1.0, "mrr": 1.0, "mrr@8": null, "n_gold": 3, "structurally_limited": false, "first_gold_rank": 1}

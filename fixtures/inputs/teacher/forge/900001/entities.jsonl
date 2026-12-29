@@ -1,0 +1,3 @@
+{"canonical_entity_id": "e0", "canonical_name": "aspirin", "aliases": ["ASPIRIN"], "type": "medication", "occurrences": [{"visit_order": 1}]}
+{"canonical_entity_id": "e1", "canonical_name": "metformin", "aliases": ["METFORMIN"], "type": "medication", "occurrences": [{"visit_order": 1}]}
+{"canonical_entity_id": "e2", "canonical_name": "lisinopril", "aliases": ["LISINOPRIL"], "type": "medication", "occurrences": [{"visit_order": 1}]}

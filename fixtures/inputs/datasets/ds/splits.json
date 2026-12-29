@@ -1,0 +1,9 @@
+{
+ "dev": [
+  "920001",
+  "920002"
+ ],
+ "test": [],
+ "frozen": false,
+ "synthetic": true
+}

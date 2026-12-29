@@ -1,0 +1,48 @@
+# LEAP Portable UIT Package — machine profile uit_24gb: ONE Slurm shard = a quarter of the UIT RTX PRO 6000 Blackwell (97,887 MiB = 95.59 GiB -> 23.90 GiB)
+# Hardware settings ONLY (never part of the science hash). ONE unit system: GiB (2^30 bytes); 1 GB = 0.931 GiB.
+# ${VAR} is expanded from the environment; set LEAP_PROJECT_ROOT and LEAP_DATA_ROOT (see README_UIT.md); legacy TRACECAP_* are accepted. The ${TRACECAP_*} placeholders below are legacy names kept unchanged (v0.5.0): they are filled from LEAP_* automatically.
+profile: uit_24gb
+paths:
+  project_root: ${TRACECAP_PROJECT_ROOT}         # unpacked code (home quota 20 GB: code + small files only)
+  data_root: ${TRACECAP_DATA_ROOT}               # data quota 100 GB: datasets, models, adapters, caches, outputs
+  datasets: ${TRACECAP_DATA_ROOT}/datasets
+  manifests: ${TRACECAP_DATA_ROOT}/manifests      # PRIVATE manifests (patient IDs, splits); env LEAP_MANIFESTS (legacy TRACECAP_MANIFESTS) overrides
+  teacher: ${TRACECAP_DATA_ROOT}/teacher
+  adapters: ${TRACECAP_DATA_ROOT}/adapters
+  runs: ${TRACECAP_DATA_ROOT}/runs
+  exchange: ${TRACECAP_DATA_ROOT}/exchange       # export/import bundles for stages that cannot run on one shard
+  envs: ${TRACECAP_DATA_ROOT}/envs
+  hf_home: ${TRACECAP_DATA_ROOT}/hf                # model weights; env LEAP_HF_HOME overrides (e.g. a second storage area)
+  uv_cache: ${TRACECAP_DATA_ROOT}/cache/uv
+  pip_cache: ${TRACECAP_DATA_ROOT}/cache/pip
+  tmp: ${TRACECAP_DATA_ROOT}/tmp
+  slurm_logs: ${TRACECAP_DATA_ROOT}/slurm_logs
+resources:
+  gpu_request: "shard:1"
+  gpu_slice_gib: 23.9             # memory the hardware slice provides (quarter of 95.59 GiB)
+  gpu_budget_gib: 22.0            # allocator cap = torch memory fraction = vLLM gpu_memory_utilization x total; 23.90 GiB slice - 22.0 = 1.9 GiB headroom for the CUDA context (~0.5-1 GiB measured, outside the allocator cap) and cuBLAS workspaces
+  ram_budget_gib: 14.9              # peak process-tree RSS allowed (UIT: 16 GB per job = 14.9 GiB)
+  cpus_per_task: 8
+  cpu_threads: 8                  # OMP/MKL/OpenBLAS threads
+  time_limit: "72:00:00"
+  array_concurrency: 2
+  tensor_parallel: 1                # vLLM tensor_parallel_size for policies / Query2doc / readers / judge
+  vllm_max_num_seqs: 256           # explicit (vLLM's default depends on the GPU type); output-affecting -> locked per run
+  vllm_flashinfer_autotune: false      # vLLM KernelConfig autotune at start-up (transient workspace spike above the budget); same value in every GPU profile -> same kernels; locked per run
+  vllm_gpu_memory_utilization: null   # null -> gpu_budget_gib / visible device GiB
+  embed_batch_size: null             # NV-Embed-v2 / DR.EHR / Qwen3 passage batch (null = 4/4/8)
+  expandable_segments: true       # torch workloads only (embeddings, ColBERT, LoRA); removed before vLLM engines start (measured 2x start-up spike)
+  enforce_memory_fraction: true   # torch.cuda.set_per_process_memory_fraction(gpu_budget_gib / total)
+  teacher_tensor_parallel: 1
+  teacher_max_model_len: null
+  teacher_max_num_seqs: 128         # frozen engine value
+  teacher_route_to: configs/machine_large_gpu.yaml
+slurm:
+  partition: null
+  account: null
+  qos: null
+quota:
+  home_gib: 18.6                  # UIT home quota 20 GB
+  data_gib: 93.1                  # UIT data quota 100 GB
+  min_free_gib_before_download: 23.3   # 25 GB
+offline: true                     # HF_HUB_OFFLINE=1 / TRANSFORMERS_OFFLINE=1 except in `models download`

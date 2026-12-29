@@ -1,0 +1,1 @@
+{"job_id": "job0001", "prompt_sha256": "4f2b86a9a7d2a248e1030287e29d934bbbdb42724afd7ee676101197ce80ec71", "text": "SYNTHETIC\nFINAL ANSWER: aspirin", "n_prompt_tokens": 20, "n_output_tokens": 6, "model": "Qwen/Qwen2.5-32B-Instruct", "revision": "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd"}

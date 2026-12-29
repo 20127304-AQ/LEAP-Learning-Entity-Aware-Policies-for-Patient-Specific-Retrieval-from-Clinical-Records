@@ -1,0 +1,41 @@
+{
+ "label": "TRACE-CAP Portable Package v0.4.0 (CLI coverage + fixes)",
+ "record": "embedding environment equivalence (C1d)",
+ "verdict": "equivalent",
+ "encoders": [
+  "nv_embed",
+  "dr_ehr"
+ ],
+ "envs": [
+  {
+   "torch": "2.2.0",
+   "cuda": "12.1",
+   "transformers": "4.42.4",
+   "compute_capability": "sm_86"
+  },
+  {
+   "torch": "2.8.0+cu128",
+   "cuda": "12.8",
+   "transformers": "4.42.4",
+   "compute_capability": "sm_86"
+  }
+ ],
+ "gpu": "NVIDIA A10G (sm_86)",
+ "data": "1 authorized patient per dataset (Forge dev, Chat, DS); all document chunks and every query variant (original, query2doc, concept_only, base_policy policy queries; DR.EHR native)",
+ "summary": {
+  "min_doc_cosine_nv_embed": 0.9999960660934448,
+  "min_query_cosine_nv_embed": 0.9999997615814209,
+  "max_abs_score_diff_nv_embed": 0.00019851326942443848,
+  "top1_chunk_equal_rate_nv_embed": 1,
+  "min_kendall_tau_nv_embed": 0.9981908638625059,
+  "min_doc_cosine_dr_ehr": 0.9999983310699463,
+  "min_query_cosine_dr_ehr": 1,
+  "max_abs_score_diff_dr_ehr": 0.00010484457015991211,
+  "top1_chunk_equal_rate_dr_ehr": 1,
+  "min_kendall_tau_dr_ehr": 0.9965957446808511,
+  "n_ranking_files": 27,
+  "n_ranking_files_metrics_identical": 27
+ },
+ "scope": "covers ONLY these two software environments on sm_86; any other GPU architecture (e.g. sm_120) needs its own check (doctor --gpu-test, or re-embed documents in the same environment as the queries)",
+ "evidence": "evidence/c1_equivalence.json (private workdir) / VERIFICATION_REPORT.md section C1"
+}

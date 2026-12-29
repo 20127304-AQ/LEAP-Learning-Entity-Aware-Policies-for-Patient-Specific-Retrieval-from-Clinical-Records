@@ -1,0 +1,2 @@
+{"qid": "syn_forge_900001_0", "pid": "900001", "status": "ok", "judge_prompt_sha256": "42a7c579b023df9d06c4971982bce1e6a9d203b0a008b0d0cdad215e49fa87af", "seed": 59147, "score": 5, "retried": false, "parse_failed": false, "correct": 1.0}
+{"qid": "syn_forge_900001_1", "pid": "900001", "status": "ok", "judge_prompt_sha256": "10de0d4493e86f52a22c2fb37b3b604268b899a66e9acb421bebceb57f78eecb", "seed": 383248, "score": 5, "retried": false, "parse_failed": false, "correct": 1.0}
